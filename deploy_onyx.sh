@@ -20,10 +20,9 @@ echo "=== 2. Deploying pure package $PKG_PATH ==="
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx addpkg \
   -pkgpath "$PKG_PATH" \
   -pkgdir "$ROOT_DIR/examples/$PKG_PATH" \
-  -deposit "100000000ugnot" \
-  -max-deposit "100000000ugnot" \
-  -gas-fee "1000000ugnot" \
-  -gas-wanted "10000000" \
+  -max-deposit "50000000ugnot" \
+  -gas-fee "2000000ugnot" \
+  -gas-wanted "30000000" \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -home "$KEY_HOME" \
@@ -34,10 +33,9 @@ echo "=== 3. Deploying stateful realm $REALM_PATH ==="
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx addpkg \
   -pkgpath "$REALM_PATH" \
   -pkgdir "$ROOT_DIR/examples/$REALM_PATH" \
-  -deposit "100000000ugnot" \
-  -max-deposit "100000000ugnot" \
-  -gas-fee "1000000ugnot" \
-  -gas-wanted "12000000" \
+  -max-deposit "50000000ugnot" \
+  -gas-fee "4000000ugnot" \
+  -gas-wanted "80000000" \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -home "$KEY_HOME" \
@@ -57,8 +55,8 @@ printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
   -args "2" \
   -args "true" \
   -send "2000000ugnot" \
-  -gas-fee "1000000ugnot" \
-  -gas-wanted "8000000" \
+  -gas-fee "2000000ugnot" \
+  -gas-wanted "20000000" \
   -chainid "$CHAIN_ID" \
   -remote "$REMOTE" \
   -home "$KEY_HOME" \
@@ -73,7 +71,7 @@ for V in "$VENDOR_A" "$VENDOR_B"; do
   printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
     -pkgpath "$REALM_PATH" -func "SetAllowlist" \
     -args "1" -args "$V" -args "true" \
-    -gas-fee "1000000ugnot" -gas-wanted "5000000" \
+    -gas-fee "1000000ugnot" -gas-wanted "15000000" \
     -chainid "$CHAIN_ID" -remote "$REMOTE" -home "$KEY_HOME" \
     -insecure-password-stdin -broadcast "$KEY_NAME"
 done
@@ -81,7 +79,7 @@ done
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
   -pkgpath "$REALM_PATH" -func "RequestSpend" \
   -args "1" -args "$VENDOR_A" -args "200000" -args "Live Onyx API indexing micro-bounty" \
-  -gas-fee "1000000ugnot" -gas-wanted "8000000" \
+  -gas-fee "2000000ugnot" -gas-wanted "20000000" \
   -chainid "$CHAIN_ID" -remote "$REMOTE" -home "$KEY_HOME" \
   -insecure-password-stdin -broadcast "$KEY_NAME"
 
@@ -90,7 +88,7 @@ sleep 8
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
   -pkgpath "$REALM_PATH" -func "RequestSplitSpend" \
   -args "1" -args "$VENDOR_A,$VENDOR_B" -args "7000,3000" -args "600000" -args "Escalated 70/30 contributor split awaiting owner co-sign" \
-  -gas-fee "1000000ugnot" -gas-wanted "8000000" \
+  -gas-fee "2000000ugnot" -gas-wanted "20000000" \
   -chainid "$CHAIN_ID" -remote "$REMOTE" -home "$KEY_HOME" \
   -insecure-password-stdin -broadcast "$KEY_NAME"
 

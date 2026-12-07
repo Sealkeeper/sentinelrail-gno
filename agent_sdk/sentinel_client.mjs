@@ -11,8 +11,8 @@ export const REALM_PATH = "gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/s
 export const PKG_PATH = "gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail";
 export const GNOWEB_URL = `https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail`;
 
-function toHex(str) {
-  return "0x" + Buffer.from(str, "utf8").toString("hex");
+function toBase64(str) {
+  return Buffer.from(str, "utf8").toString("base64");
 }
 
 function decodeBase64(b64) {
@@ -51,8 +51,8 @@ export class SentinelRailClient {
 
   async queryRender(subPath = "") {
     const data = subPath ? `${this.realmPath}:${subPath}` : this.realmPath;
-    const r = await this._rpc("abci_query", { path: "vm/qrender", data: toHex(data) });
-    const resp = r?.response || {};
+    const r = await this._rpc("abci_query", { path: "vm/qrender", data: toBase64(data) });
+    const resp = r?.response?.ResponseBase || r?.response || {};
     if (resp.Error) throw new Error(`vm/qrender error: ${resp.Log || JSON.stringify(resp.Error)}`);
     return decodeBase64(resp.Data);
   }
@@ -64,8 +64,8 @@ export class SentinelRailClient {
 
   async dryRunSpend(vaultId, recipient, amountUgnot) {
     const expr = `${this.realmPath}.DryRunSpend(${Number(vaultId)}, address("${recipient}"), ${Math.trunc(amountUgnot)})`;
-    const r = await this._rpc("abci_query", { path: "vm/qeval", data: toHex(expr) });
-    const resp = r?.response || {};
+    const r = await this._rpc("abci_query", { path: "vm/qeval", data: toBase64(expr) });
+    const resp = r?.response?.ResponseBase || r?.response || {};
     if (resp.Error) throw new Error(`vm/qeval error: ${resp.Log || JSON.stringify(resp.Error)}`);
     const raw = decodeBase64(resp.Data);
     // qeval returns ("{...}" string) -> extract inner JSON string

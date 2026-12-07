@@ -562,8 +562,8 @@
       previewEval();
     }
 
-    function strToHex(s) {
-      return "0x" + Array.from(new TextEncoder().encode(s)).map(b => b.toString(16).padStart(2, "0")).join("");
+    function strToBase64(s) {
+      return btoa(unescape(encodeURIComponent(s)));
     }
 
     async function syncOnyxLive() {
@@ -579,18 +579,18 @@
           badge.innerHTML = `<span class="dot"></span>${net} Live · #${height.toLocaleString()}`;
           document.getElementById("kpiBlock").textContent = "#" + height.toLocaleString();
         }
-        // Query live vm/qrender api/state
+        // Query live vm/qrender api/state (TM2 expects base64 data)
         const qRes = await fetch(RPC_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             jsonrpc: "2.0", id: 1, method: "abci_query",
-            params: { path: "vm/qrender", data: strToHex(REALM_PATH + ":api/state") }
+            params: { path: "vm/qrender", data: strToBase64(REALM_PATH + ":api/state") }
           }),
           signal: AbortSignal.timeout(8000)
         });
         const qJson = await qRes.json();
-        const b64 = qJson?.result?.response?.Data;
+        const b64 = qJson?.result?.response?.ResponseBase?.Data || qJson?.result?.response?.Data;
         if (b64) {
           const decoded = atob(b64);
           box.textContent = JSON.stringify(JSON.parse(decoded), null, 2);
