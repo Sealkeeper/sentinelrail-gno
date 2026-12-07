@@ -5,9 +5,12 @@
 **SentinelRail** is a composable Gno.land treasury guardrail protocol (pure package `p/` + stateful `ugnot` custody realm `r/` + zero-backend Onyx-1 web companion + AI Agent pre-flight SDK) that lets DAOs, builders, and individuals fund autonomous AI agents with real `ugnot` budgets **without ever risking a prompt-injection wallet drain**.
 
 - **Live Web Companion & Attack Simulator:** https://sealkeeper.github.io/sentinelrail-gno/
+- **HD Voiced Demo Video:** https://sealkeeper.github.io/sentinelrail-gno/demo.html
 - **Onyx-1 Testnet Realm (`gnoweb`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
 - **Onyx-1 Pure Policy Package:** https://onyx.testnets.gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
 - **Machine-Readable On-Chain JSON Route:** `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:api/state`
+
+![SentinelRail Interactive Guardrail Cockpit](docs/screenshot_desktop.png)
 
 ---
 
