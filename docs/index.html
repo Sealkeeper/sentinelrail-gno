@@ -562,49 +562,43 @@
       previewEval();
     }
 
-    function strToBase64(s) {
-      return btoa(unescape(encodeURIComponent(s)));
+    function strToHex(s) {
+      return "0x" + Array.from(new TextEncoder().encode(s)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
     async function syncOnyxLive() {
       const badge = document.getElementById("rpcStatus");
       const box = document.getElementById("liveRpcBox");
       try {
-        const res = await fetch(RPC_URL + "/status", { signal: AbortSignal.timeout(8000) });
-        const json = await res.json();
-        const height = Number(json?.result?.sync_info?.latest_block_height || 0);
-        const net = json?.result?.node_info?.network || "onyx-1";
-        if (height > 0) {
-          state.blockHeight = height;
-          badge.innerHTML = `<span class="dot"></span>${net} Live · #${height.toLocaleString()}`;
-          document.getElementById("kpiBlock").textContent = "#" + height.toLocaleString();
-        }
-        // Query live vm/qrender api/state (TM2 expects base64 data)
-        const qRes = await fetch(RPC_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0", id: 1, method: "abci_query",
-            params: { path: "vm/qrender", data: strToBase64(REALM_PATH + ":api/state") }
-          }),
-          signal: AbortSignal.timeout(8000)
-        });
+        const qUrl = `${RPC_URL}/abci_query?path=%22vm/qrender%22&data=${strToHex(REALM_PATH + ":api/state")}`;
+        const qRes = await fetch(qUrl, { signal: AbortSignal.timeout(12000) });
         const qJson = await qRes.json();
         const b64 = qJson?.result?.response?.ResponseBase?.Data || qJson?.result?.response?.Data;
         if (b64) {
-          const decoded = atob(b64);
-          box.textContent = JSON.stringify(JSON.parse(decoded), null, 2);
-          document.getElementById("kpiSyncMode").textContent = "Live Realm Synced (vm/qrender)";
-        } else {
-          box.textContent = JSON.stringify({
-            network: net,
-            latestBlock: height,
-            realmPath: REALM_PATH,
-            status: "Connected to Onyx-1 RPC (ready for live realm sync)"
-          }, null, 2);
+          const live = JSON.parse(atob(b64));
+          const height = Number(live.blockHeight || 0);
+          const net = live.network || "onyx-1";
+          if (height > 0) {
+            state.blockHeight = height;
+            badge.innerHTML = `<span class="dot"></span>${net} Live · #${height.toLocaleString()}`;
+            document.getElementById("kpiBlock").textContent = "#" + height.toLocaleString();
+          }
+          document.getElementById("kpiSyncMode").textContent = `Live Realm Synced (${live.vaultCount} Vault · ${(live.totalEscrowedUgnot / 1e6).toFixed(2)} GNOT)`;
+          box.textContent = JSON.stringify(live, null, 2);
+          return;
         }
+        throw new Error("empty_abci_data");
       } catch (err) {
-        badge.innerHTML = `<span class="dot" style="background:var(--amber)"></span>Local Policy Engine Mode`;
+        try {
+          const res = await fetch(RPC_URL + "/status", { signal: AbortSignal.timeout(8000) });
+          const json = await res.json();
+          const height = Number(json?.result?.sync_info?.latest_block_height || 0);
+          if (height > 0) {
+            state.blockHeight = height;
+            badge.innerHTML = `<span class="dot"></span>onyx-1 Live · #${height.toLocaleString()}`;
+            document.getElementById("kpiBlock").textContent = "#" + height.toLocaleString();
+          }
+        } catch {}
         box.textContent = JSON.stringify({
           rpcEndpoint: RPC_URL,
           realmPath: REALM_PATH,
