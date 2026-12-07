@@ -1,0 +1,39 @@
+name: SentinelRail GnoVM v1.8.1 & SDK CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  gno-and-sdk-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download official Gno v1.8.1 CLI
+        run: |
+          curl -sSL -o /usr/local/bin/gno https://github.com/gnolang/gno/releases/download/v1.8.1/gno_linux_amd64
+          chmod +x /usr/local/bin/gno
+          gno version
+
+      - name: Sparse-checkout Gno v1.8.1 stdlibs
+        run: |
+          git clone --depth 1 --branch v1.8.1 --filter=blob:none --sparse https://github.com/gnolang/gno.git /tmp/gno_root
+          cd /tmp/gno_root
+          git sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples/gno.land/p/nt examples/gno.land/p/moul
+
+      - name: Run GnoVM v1.8.1 Package & Realm Security Tests
+        run: |
+          GNOROOT=/tmp/gno_root gno test -v \
+            ./examples/gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail \
+            ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
+
+      - name: Run Node.js AI Agent SDK Tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Agent SDK & Policy Mirror
+        run: node agent_sdk/test_sdk.mjs

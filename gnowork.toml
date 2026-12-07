@@ -1,0 +1,5 @@
+[workspace]
+members = [
+  "examples/gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail",
+  "examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail",
+]

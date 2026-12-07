@@ -1,0 +1,6 @@
+keys/
+*.local
+.env
+node_modules/
+gno_root/
+bin/
