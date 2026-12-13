@@ -5,7 +5,13 @@
  * on-chain spending guardrails before broadcasting transactions.
  */
 
-export const DEFAULT_RPC = "https://rpc.latest.testnets.gno.land:443";
+export const ONYX_FALLBACK_RPCS = [
+  "https://gnoland-testnet-rpc.itrocket.net",
+  "https://gno.rpc.testnet.cumulo.me",
+  "https://gno-onyx-rpc.bonynode.online",
+  "https://rpc.onyx.testnets.gno.land",
+];
+export const DEFAULT_RPC = ONYX_FALLBACK_RPCS[0];
 export const DEFAULT_CHAIN_ID = "onyx-1";
 export const REALM_PATH = "gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail";
 export const PKG_PATH = "gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail";
@@ -21,23 +27,38 @@ function decodeBase64(b64) {
 }
 
 export class SentinelRailClient {
-  constructor({ rpcUrl = DEFAULT_RPC, realmPath = REALM_PATH, chainId = DEFAULT_CHAIN_ID } = {}) {
-    this.rpcUrl = rpcUrl.replace(/\/$/, "");
+  constructor({ rpcUrl, rpcUrls, realmPath = REALM_PATH, chainId = DEFAULT_CHAIN_ID } = {}) {
+    const list = rpcUrls?.length
+      ? rpcUrls
+      : rpcUrl
+        ? [rpcUrl]
+        : ONYX_FALLBACK_RPCS;
+    this.rpcUrls = list.map((u) => u.replace(/\/$/, ""));
+    this.rpcUrl = this.rpcUrls[0];
     this.realmPath = realmPath;
     this.chainId = chainId;
   }
 
   async _rpc(method, params = {}) {
-    const res = await fetch(this.rpcUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) throw new Error(`Onyx RPC HTTP ${res.status}`);
-    const json = await res.json();
-    if (json.error) throw new Error(`Onyx RPC Error: ${json.error.message || JSON.stringify(json.error)}`);
-    return json.result;
+    let lastErr = new Error("No Onyx RPC endpoints configured");
+    for (const endpoint of this.rpcUrls) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+          signal: AbortSignal.timeout(7000),
+        });
+        if (!res.ok) throw new Error(`Onyx RPC HTTP ${res.status} (${endpoint})`);
+        const json = await res.json();
+        if (json.error) throw new Error(`Onyx RPC Error: ${json.error.message || JSON.stringify(json.error)}`);
+        this.rpcUrl = endpoint;
+        return json.result;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr;
   }
 
   async getChainStatus() {
