@@ -3,31 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SentinelRail — HD Voiced Demo (Gnome Tavern Hackathon · Gno.land)</title>
+  <title>SentinelRail v2 — HD Voiced Demo (Gnome Tavern Hackathon · Gno.land)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1220'/%3E%3Cpath d='M16 4l10 4v8c0 6.2-4.3 10.6-10 12-5.7-1.4-10-5.8-10-12V8l10-4z' fill='none' stroke='%2310b981' stroke-width='2.4'/%3E%3C/svg%3E" />
   <style>
-    body { margin:0; background:#070b14; color:#e2e8f0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    .wrap { max-width:980px; margin:0 auto; padding:24px 16px 48px; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; background:#060a13; color:#e2e8f0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; overflow-x:hidden; max-width:100%; }
+    .wrap { max-width:980px; margin:0 auto; padding:24px 16px 48px; width:100%; }
     h1 { margin:0 0 6px; font-size:22px; }
-    p { color:#94a3b8; margin:0 0 18px; font-size:14px; }
-    video { width:100%; border-radius:14px; border:1px solid #24324a; background:#000; box-shadow:0 16px 48px rgba(0,0,0,.5); }
+    p { color:#94a3b8; margin:0 0 18px; font-size:14px; line-height:1.5; }
+    video { width:100%; max-width:100%; border-radius:14px; border:1px solid #23334e; background:#000; box-shadow:0 16px 48px rgba(0,0,0,.55); display:block; }
     .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
     a { color:#042f2e; background:#10b981; text-decoration:none; font-weight:700; font-size:13px; padding:9px 14px; border-radius:8px; }
-    a.sec { background:#0f172a; color:#38bdf8; border:1px solid #24324a; }
+    a.sec { background:#0e1628; color:#38bdf8; border:1px solid #23334e; }
+    .meta { margin-top:14px; padding:12px 14px; border-radius:10px; background:#0e1628; border:1px solid #23334e; font-size:12.5px; color:#cbd5e1; }
+    code { color:#7dd3fc; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>SentinelRail — On-Chain AI Agent Spending Guardrails (HD Demo)</h1>
-    <p>Composable Gno pure package + stateful <code>ugnot</code> custody realm + two-tier Owner Co-Sign + zero-dust multi-recipient splits on Gno.land Onyx-1.</p>
+    <h1>SentinelRail v2 — Hardened AI Agent Spending Guardrails (HD Demo)</h1>
+    <p>Security-hardened Gno.land treasury protocol: zero pointer escapes, epoch-indexed <code>VetoSpend</code> accounting, Markdown/<code>txlink</code> injection defense, true dual-key (<code>Owner != Agent</code>) Onyx-1 adversarial receipts, Adena Wallet 1-click co-signing, and native <code>sentinelrail-mcp</code> Stdio MCP Server.</p>
     <video controls playsinline preload="metadata" poster="screenshot_desktop.png">
-      <source src="demo.mp4" type="video/mp4" />
+      <source src="sentinelrail_v2_demo.mp4" type="video/mp4" />
       Your browser does not support HTML5 video.
     </video>
+    <div class="meta">
+      <b>Highlights in this walkthrough:</b> 36/36 Native GnoVM v1.8.1 Tests · Live Onyx-1 Prompt-Injection <code>REJECT_ALLOWLIST</code> &amp; Privilege-Escalation <code>ErrNotOwner</code> Receipts · Live <code>gnoweb</code> Dual-Key Vault #2 · Adena <code>DoContract</code> + <code>sentinelrail-mcp</code> · Mainnet-Ready <code>scripts/deploy_mainnet.sh</code>.
+    </div>
     <div class="links">
       <a href="./">Open Live Interactive Cockpit</a>
-      <a class="sec" href="https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail" target="_blank" rel="noopener">Onyx-1 gnoweb Realm ↗</a>
-      <a class="sec" href="https://github.com/Sealkeeper/sentinelrail-gno" target="_blank" rel="noopener">GitHub Source (12/12 GnoVM CI) ↗</a>
+      <a class="sec" href="https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:vault/2" target="_blank" rel="noopener">Live Dual-Key Vault #2 (gnoweb) ↗</a>
+      <a class="sec" href="https://github.com/Sealkeeper/sentinelrail-gno/blob/main/RECEIPTS.md" target="_blank" rel="noopener">On-Chain RECEIPTS.md ↗</a>
+      <a class="sec" href="https://github.com/Sealkeeper/sentinelrail-gno" target="_blank" rel="noopener">GitHub Source (36/36 CI) ↗</a>
     </div>
   </div>
 </body>

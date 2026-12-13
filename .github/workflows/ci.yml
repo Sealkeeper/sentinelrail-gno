@@ -1,4 +1,4 @@
-name: SentinelRail GnoVM v1.8.1 & SDK CI
+name: SentinelRail v2 GnoVM, SDK & MCP CI
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 jobs:
-  gno-and-sdk-tests:
+  gno-sdk-mcp-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,16 +24,21 @@ jobs:
           cd /tmp/gno_root
           git sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples/gno.land/p/nt examples/gno.land/p/moul
 
-      - name: Run GnoVM v1.8.1 Package & Realm Security Tests
+      - name: Run All 36 GnoVM v1.8.1 Security Tests (v1 + Hardened v2)
         run: |
           GNOROOT=/tmp/gno_root gno test -v \
             ./examples/gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail \
-            ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
+            ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail \
+            ./examples/gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2 \
+            ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2
 
-      - name: Run Node.js AI Agent SDK Tests
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Verify Agent SDK & Policy Mirror
         run: node agent_sdk/test_sdk.mjs
+
+      - name: Verify SentinelRail MCP Server (JSON-RPC 2.0 Stdio)
+        run: node sentinelrail-mcp/test_mcp.mjs

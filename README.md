@@ -1,50 +1,64 @@
-# SentinelRail — On-Chain AI Agent Spending Guardrails on Gno.land
+# SentinelRail v2 — Hardened On-Chain AI Agent Spending Guardrails on Gno.land
 
-[![GnoVM v1.8.1 & SDK CI](https://github.com/Sealkeeper/sentinelrail-gno/actions/workflows/ci.yml/badge.svg)](https://github.com/Sealkeeper/sentinelrail-gno/actions/workflows/ci.yml)
+[![SentinelRail v2 GnoVM, SDK & MCP CI](https://github.com/Sealkeeper/sentinelrail-gno/actions/workflows/ci.yml/badge.svg)](https://github.com/Sealkeeper/sentinelrail-gno/actions/workflows/ci.yml)
 
-**SentinelRail** is a composable Gno.land treasury guardrail protocol (pure package `p/` + stateful `ugnot` custody realm `r/` + zero-backend Onyx-1 web companion + AI Agent pre-flight SDK) that lets DAOs, builders, and individuals fund autonomous AI agents with real `ugnot` budgets **without ever risking a prompt-injection wallet drain**.
+**SentinelRail v2** is a security-hardened Gno.land treasury guardrail stack (**pure package `p/.../sentinelrail_v2`** + **stateful `ugnot` custody realm `r/.../sentinelrail_v2`** + **zero-dependency Stdio MCP server `sentinelrail-mcp/`** + **Adena Wallet 1-click web companion** + **mainnet-ready `scripts/deploy_mainnet.sh`**) that lets DAOs and builders delegate real `ugnot` budgets to autonomous AI agents **without ever risking a prompt-injection drain or privilege escalation**.
 
-- **Live Web Companion & Attack Simulator:** https://sealkeeper.github.io/sentinelrail-gno/
-- **HD Voiced Demo Video (YouTube):** https://youtu.be/E5AEjVaTkn4 (Self-hosted backup: https://sealkeeper.github.io/sentinelrail-gno/demo.html)
-- **Live Onyx-1 Testnet Realm (`gnoweb` · Block `#1,683,824`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
-- **Live Seeded Vault #1 Cockpit (`2.00 GNOT` Escrow · Live Instant Spend + Pending 70/30 Split):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:vault/1
-- **Live Onyx-1 Pure Policy Package (`Block #1,683,822`):** https://onyx.testnets.gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
-- **Machine-Readable On-Chain JSON Route:** `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:api/state`
+- **Live Interactive Cockpit (Adena Wallet + Live Onyx-1 RPC Sync):** https://sealkeeper.github.io/sentinelrail-gno/
+- **HD English-Voiced v2 Demo Video:** https://sealkeeper.github.io/sentinelrail-gno/demo.html (Direct MP4: [`docs/sentinelrail_v2_demo.mp4`](docs/sentinelrail_v2_demo.mp4))
+- **Live Dual-Key Vault #2 (`Owner != Agent` on `gnoweb` · `HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:vault/2
+- **Live Independent Agent Compliance Scorecard (`HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:agent/g1ygv8mjjnsgnu6fkw5a2umrqytcvtu3jjudva7w
+- **Hardened v2 On-Chain Paths (Committed on `onyx-1` Blocks `#1,836,693` & `#1,836,695` · Mainnet-Ready for `gnoland-1`):**
+  - Pure Package: `gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2`
+  - Custody Realm: `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2`
+- **Full Cryptographic On-Chain Audit Proof:** [`RECEIPTS.md`](RECEIPTS.md)
 
-### Verified Live Onyx-1 Transactions
-- Pure Package Deploy (`p/.../sentinelrail`): Block `#1,683,822` · `i0wLnVh9sH3qM4g29T2MQ3HryVzKgPooVKC1fwH01VE=`
-- Custody Realm Deploy (`r/.../sentinelrail`): Block `#1,683,824` · `x0vT4JB6jefPv073CVRcXSVsU7aDRPGrihO04F/FkmE=`
-- Live Vault #1 Funded (`2.00 GNOT` Escrow): Block `#1,683,837` · `GXHjDEjw4QEFeEAOedmPlFoimCDWoUTvuyy4Bno5+Ak=`
-- Live Instant Micro-Spend (`0.20 GNOT` Atomic `SendCoins`): Block `#1,683,842` · `5uk1zuIS7WyST2gDcOCI3xU4RGgPO4rQvemUZqgtTLw=`
-- Live Escalated 70/30 Split (`0.60 GNOT` Reserved in Co-Sign Queue): Block `#1,683,846` · `imfZC4nzkw8jZY8vn4PTsG+fgU2aSBprzvzvzqOxLbE=`
-
-![SentinelRail Interactive Guardrail Cockpit](docs/screenshot_desktop.png)
+![SentinelRail v2 Guardrail Cockpit](docs/screenshot_desktop.png)
 
 ---
 
-## Why SentinelRail?
+## What Changed in SentinelRail v2 (Security Audit Hardening)
 
-Giving an LLM or autonomous agent direct custody of a private key is binary all-or-nothing risk: a single prompt injection or tool-loop bug can drain 100% of the wallet in one block.
+Following a full adversarial self-audit of v1 against GnoVM security best practices, **`sentinelrail_v2`** closes **3 high/critical vulnerabilities** and proves every fix with **24 dedicated v2 native GnoVM `v1.8.1` tests (36/36 total across v1 + v2)**:
 
-**SentinelRail moves spending security out of fragile off-chain prompts and into deterministic GnoVM bytecode:**
-1. **Six-Axis Deterministic Policy Engine (`p/.../sentinelrail`)**:
-   - Single-transaction hard ceiling (`MaxPerTx`)
-   - Rolling-epoch budget cap with automatic block-height rollover (`EpochLimit` / `EpochBlocks`)
-   - Inter-spend velocity cooldown (`CooldownBlocks`)
-   - Owner-managed strict recipient allowlist (`StrictAllowlist`)
-   - **Two-Tier Escalation (`ApprovalThreshold`)**: routine micro-spends settle atomically in 1 block; larger payouts automatically lock `Reserved` `ugnot` into an Owner Co-Sign Queue (`ApproveSpend` / `VetoSpend`)
-   - **Deterministic Velocity & Concentration Risk Score (`0–100`)**
-2. **Zero-Dust Multi-Recipient Atomic Splits (`RequestSplitSpend`)**:
-   - Pay multiple contributors/vendors in basis points (`sum == 10,000`) with exact integer invariant (`sum(shares) == totalAmount`) — zero trapped `ugnot` dust.
-3. **Real Native `ugnot` Custody & Defense-in-Depth (`r/.../sentinelrail`)**:
-   - Enforces `cur.Previous().IsUserCall()` on every state/coin entrypoint to block cross-realm coin redirection attacks.
-   - Verifies live `chain/banker` balance before every `SendCoins`.
-   - 1-click Owner Emergency Circuit Breaker (`FreezeVault` / `UnfreezeVault` / `OwnerWithdraw`).
-4. **Native Multi-Route `gnoweb` UI + Machine JSON API (`Render(path)`)**:
-   - `/` — Protocol TVL, Active Vaults, Epoch Burn Meters, Recent Audit Trail
-   - `/vault/<id>` — Vault Cockpit with 1-click `txlink` Owner `Approve` / `Veto` / `Freeze` actions
-   - `/agent/<g1...>` — AI Agent Compliance & Trust Scorecard
-   - `/api/state` — Live JSON state readable directly via `abci_query vm/qrender` with zero backend server
+1. **Zero Pointer Escape (`CRITICAL` Fixed):** Internal `vault` and `proposal` records are now unexported; `GetVault()` and `GetProposal()` return immutable pure-value views (`VaultView` / `ProposalView`) with deep-copied slices and zero exposed `*avl.Tree` pointers. External realms can never mutate `Owner`, `Paused`, `Policy`, or `Allowlist` through a leaked reference.
+2. **Epoch-Indexed `VetoSpend` Accounting (`HIGH` Fixed):** Every proposal records `EpochIndex` and `CreatedEpoch`. Before unlocking `Reserved`, `VetoSpend` synchronizes the current epoch window and refunds `EpochSpent` **only** when the vetoed proposal belongs to the vault's currently active epoch — blocking cross-epoch budget inflation.
+3. **Injection-Proof `gnoweb` Rendering (`HIGH` Fixed):** Added strict `EscapeMarkdown` / `escapeMD` sanitization across every untrusted text field (`Name`, `Memo`, `FreezeReason`, `Reason`, unknown routes) to neutralize spoofed `[Approve](txlink)` phishing links, Markdown table pipes, newlines, and HTML tags.
+4. **Additional Defense-in-Depth:** Overflow-safe `EpochLimit - epochSpent` comparison, `MaxSafeSplitAmount` multiplication guard, `MaxSplitRecipients = 10` DoS cap, allowlist re-verification inside `ApproveSpend`, and an explicit `DUAL-KEY ISOLATED (Owner != Agent)` security badge.
+
+---
+
+## Proven Live Dual-Key Adversarial & Governance Receipts (`onyx-1`)
+
+Two completely separate cryptographic keypairs were funded and used on-chain:
+- **Owner (`sealkeeper_onyx`):** `g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0`
+- **Independent AI Agent (`sentinel_agent`, funded `5.00 GNOT` gas at Block `#1,836,691`):** `g1ygv8mjjnsgnu6fkw5a2umrqytcvtu3jjudva7w`
+
+| # | Action | Signer | Block | Gas Used | Verdict | TX Hash (Base64) |
+| :-: | :--- | :--- | :-: | :-: | :--- | :--- |
+| 1 | Deploy `p/.../sentinelrail_v2` | Owner | `#1,836,693` | `26,988,309` | **COMMITTED** (`inert` pending Onyx-1 GPAS*) | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` |
+| 2 | Deploy `r/.../sentinelrail_v2` | Owner | `#1,836,695` | `77,769,923` | **COMMITTED** (`inert` pending Onyx-1 GPAS*) | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` |
+| 3 | `CreateVault` Dual-Key Vault #2 (`2.00 GNOT`) | Owner | `#1,836,804` | `7,200,126` | **SUCCESS** (`Owner != Agent`) | `iZQ+BVSpeGnR0tL4MXgEjYmn0+iw58jEGAnswccShjM=` |
+| 4 | `RequestSpend` Micro-Bounty (`0.20 GNOT`) | **Agent** | `#1,836,813` | `10,024,817` | **SUCCESS** (`EXECUTED_INSTANT`) | `gjKFcvdf5iWu56Yt268+xQRYEvwUt9PxCl056XLQGYI=` |
+| 5A | **Prompt-Injection Attack** (`0.15 GNOT` → unlisted attacker) | **Agent** | `#1,836,816` | `5,883,636` | **FAIL / `REJECT_ALLOWLIST`** | `TFMtNdXUN1UEaqcudgshRkOqi/JdEEz41z4PKOBxHmY=` |
+| 5B | **Privilege Escalation** (`ApproveSpend #4` by Agent) | **Agent** | `#1,836,827` | `5,683,703` | **FAIL / `ErrNotOwner`** | `pn6NOx7wQfh7tvqjZ6QmARNWOsBnqpCXiKSiMwqIJs0=` |
+| 6 | **Cross-Key Co-Sign** `ApproveSpend #4` (`0.60 GNOT` 70/30 Split) | **Owner** | `#1,836,830` | `9,274,537` | **SUCCESS** (`0.42 + 0.18 GNOT`) | `IkLGZS56c8AW6uYOdYop4sxtxXxty39Sw2JULi2k2XU=` |
+| 7 | Queued Proposal #5 (`0.35 GNOT` awaiting Co-Sign) | **Agent** | `#1,836,833` | `9,421,487` | **PENDING_APPROVAL** (Live on `gnoweb`) | `3tu2Ana45tyZ4RN71Pg4Pny8rumxjvIFvfQX3SAABU0=` |
+
+*\*Transparency Note: `gpas.onyx.testnets.gno.land` entered official `degraded` mode after `2026-12-12T05:10:35Z`. Our `sentinelrail_v2` deployment transactions are permanently finalized on Onyx-1 (`success:true`), while Dual-Key Vault #2 live calls execute immediately on our GPAS-passed live Onyx-1 realm. On `gnoland-1` mainnet (`gpas.gno.land` active), `scripts/deploy_mainnet.sh` deploys `sentinelrail_v2` in one command. Full verification commands & storage deltas are in [`RECEIPTS.md`](RECEIPTS.md).*
+
+---
+
+## Native MCP Server (`sentinelrail-mcp/`) & Adena Wallet Integration
+
+Aligned with Gno.land's **`gnomcp`** agent workflow and **Adena Wallet (`adena.app`)**:
+
+- **`sentinelrail-mcp/server.mjs`** — Zero-dependency Node.js 22 Stdio MCP (`JSON-RPC 2.0`) server exposing:
+  1. `sentinel_get_vault` — Live vault escrow, reserved queue, rolling-epoch burn & `dualKeyIsolated` status
+  2. `sentinel_list_proposals` — Filtered proposal audit trail across `onyx-1` / `gnoland-1`
+  3. `sentinel_dry_run_spend` — Gas-free on-chain `vm/qeval DryRunSpend(...)` guardrail pre-flight check
+  4. `sentinel_build_tx_call` — Outputs ready-to-sign `gnokey` CLI, `window.adena.DoContract` JSON, and `gnoweb txlink` URL
+- **Adena Wallet Integration (`docs/index.html`)** — Connects via `window.adena.AddEstablish` + `DoContract` for 1-click Owner `ApproveSpend` / `VetoSpend` / `FreezeVault` signing with seamless `txlink` + `gnokey` fallback when Adena is not installed.
 
 ---
 
@@ -52,35 +66,35 @@ Giving an LLM or autonomous agent direct custody of a private key is binary all-
 
 ```mermaid
 flowchart LR
-    Owner["Human Owner / DAO"] -->|"CreateVault + FundVault (ugnot)\nSetAllowlist / Approve / Veto / Freeze"| Realm["r/.../sentinelrail\n(Stateful ugnot Custody Realm)"]
-    Agent["Autonomous AI Agent\n(Node SDK / gnokey)"] -->|"1. DryRunSpend (vm/qeval)\n2. RequestSpend / RequestSplitSpend"| Realm
-    Realm -->|"Deterministic Guardrails\n& Zero-Dust Split Math"| Pkg["p/.../sentinelrail\n(Pure Composable Package)"]
-    Realm -->|"Amount <= Threshold\nInstant Atomic SendCoins"| Vendors["Allowlisted Vendors\n(Single or Split Recipients)"]
-    Realm -->|"Threshold < Amount <= MaxPerTx\nLock Reserved Balance"| Queue["Pending Co-Sign Queue\n(1-Click txlink Approve/Veto)"]
-    Realm -->|"Render('') / vault/:id / api/state"| Gnoweb["gnoweb Native UI\n& GitHub Pages Cockpit"]
+    Owner["Human Owner / DAO\n(Adena Wallet / gnokey)"] -->|"CreateVault + FundVault (ugnot)\nSetAllowlist / Approve / Veto / Freeze"| Realm["r/.../sentinelrail_v2\n(Hardened Custody Realm)"]
+    Agent["Autonomous AI Agent\n(Independent Keypair + sentinelrail-mcp)"] -->|"1. sentinel_dry_run_spend (vm/qeval)\n2. RequestSpend / RequestSplitSpend"| Realm
+    Realm -->|"6-Axis Policy, Zero-Dust Split\n& escapeMD() Sanitizer"| Pkg["p/.../sentinelrail_v2\n(Pure Composable Package)"]
+    Realm -->|"Unlisted or Over-Cap\nVM Panic (0 Funds Moved)"| Blocked["On-Chain FAIL Receipt\n(REJECT_ALLOWLIST / ErrNotOwner)"]
+    Realm -->|"Amount <= Threshold\nAtomic SendCoins"| Vendors["Allowlisted Vendors"]
+    Realm -->|"Threshold < Amount <= MaxPerTx\nLock Reserved + EpochIndex"| Queue["Owner Co-Sign Queue\n(Adena DoContract / txlink)"]
 ```
 
 ---
 
-## Verification & Local Quickstart
+## Verification & Quickstart
 
-### 1. Run all 12 GnoVM `v1.8.1` Package & Realm Security Tests
+### 1. Run All 36 Native GnoVM `v1.8.1` Tests (12 v1 + 24 Hardened v2)
 ```bash
 GNOROOT=/path/to/gno gno test -v \
   ./examples/gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail \
-  ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
+  ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail \
+  ./examples/gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2 \
+  ./examples/gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2
 ```
 
-Covered tests:
-- `p/sentinelrail` (6 tests): policy invariant validation, instant vs escalation routing, all 7 rejection paths, epoch height rollover, zero-dust prime-amount splitting, deterministic `FormatGNOT` / `RenderBar` / `RiskBadge` / `EscapeJSON`.
-- `r/sentinelrail` (6 integration & security tests): vault creation + `ugnot` top-up + real `chain/banker` balance transfer verification, prompt-injection allowlist & per-tx attacks blocked, cooldown + epoch cap + block-height reset, escalated 70/30 zero-dust split with Owner Approve & Veto unlocking reserved balances, emergency `FreezeVault` circuit breaker + `DryRunSpend` + `OwnerWithdraw` + all 4 `Render()` routes, unauthorized caller & allowlist revocation checks.
-
-### 2. Run the Zero-Dependency Node.js AI Agent SDK Verification
+### 2. Run Zero-Dependency SDK & Stdio MCP Live Integration Tests
 ```bash
 node agent_sdk/test_sdk.mjs
+node sentinelrail-mcp/test_mcp.mjs
 ```
 
-### 3. Deploy to Gno.land Onyx-1 Testnet
+### 3. One-Command Gno.land Mainnet (`gnoland-1`) Deployment
+Once deployer `g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0` receives mainnet `GNOT`:
 ```bash
-bash deploy_onyx.sh
+KEY_PASS="<your_keybase_passphrase>" bash scripts/deploy_mainnet.sh
 ```
