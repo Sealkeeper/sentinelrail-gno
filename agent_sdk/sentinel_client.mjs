@@ -115,13 +115,43 @@ export class SentinelRailClient {
   }
 
   async fetchLiveState() {
-    const raw = await this.queryRender("api/state");
-    const parsed = JSON.parse(raw);
+    let parsed = null;
+    let v2LiveOnOnyx = false;
+    try {
+      const rawPrimary = await this._queryRenderPath(this.realmPath, "api/state");
+      parsed = JSON.parse(rawPrimary);
+      this.activeRealmPath = this.realmPath;
+      if (this.chainId === "onyx-1" && this.realmPath === V2_REALM_PATH) {
+        v2LiveOnOnyx = true;
+      }
+      // If v2 realm is live on Onyx-1 but has 0 vaults seeded yet, fall back to the active dual-key realm
+      if (
+        (!Array.isArray(parsed?.vaults) || parsed.vaults.length === 0) &&
+        this.fallbackRealmPath &&
+        this.fallbackRealmPath !== this.realmPath
+      ) {
+        const rawFallback = await this._queryRenderPath(this.fallbackRealmPath, "api/state");
+        const fallbackParsed = JSON.parse(rawFallback);
+        if (Array.isArray(fallbackParsed?.vaults) && fallbackParsed.vaults.length > 0) {
+          parsed = fallbackParsed;
+          this.activeRealmPath = this.fallbackRealmPath;
+        }
+      }
+    } catch (primaryErr) {
+      if (this.fallbackRealmPath && this.fallbackRealmPath !== this.realmPath) {
+        const rawFallback = await this._queryRenderPath(this.fallbackRealmPath, "api/state");
+        parsed = JSON.parse(rawFallback);
+        this.activeRealmPath = this.fallbackRealmPath;
+      } else {
+        throw primaryErr;
+      }
+    }
     return {
       ...parsed,
       activeRealmPath: this.activeRealmPath,
       targetV2RealmPath: V2_REALM_PATH,
-      v2PendingGpasOnOnyx: this.chainId === "onyx-1" && this.activeRealmPath !== V2_REALM_PATH,
+      v2LiveOnOnyx,
+      v2PendingGpasOnOnyx: this.chainId === "onyx-1" && !v2LiveOnOnyx,
       rpcEndpoint: this.rpcUrl,
     };
   }
@@ -141,6 +171,11 @@ export class SentinelRailClient {
   async dryRunSpend(vaultId, recipient, amountUgnot) {
     try {
       const res = await this._dryRunOnRealm(this.realmPath, vaultId, recipient, amountUgnot);
+      if (res?.error === "vault_not_found" && this.fallbackRealmPath && this.fallbackRealmPath !== this.realmPath) {
+        const fb = await this._dryRunOnRealm(this.fallbackRealmPath, vaultId, recipient, amountUgnot);
+        this.activeRealmPath = this.fallbackRealmPath;
+        return { ...fb, realmPath: this.fallbackRealmPath, rpcEndpoint: this.rpcUrl };
+      }
       this.activeRealmPath = this.realmPath;
       return { ...res, realmPath: this.realmPath, rpcEndpoint: this.rpcUrl };
     } catch (primaryErr) {

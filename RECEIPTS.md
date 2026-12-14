@@ -25,14 +25,14 @@
 
 | Artifact | On-Chain Path | Onyx-1 Deploy Block | Deploy TX Hash (Base64) | GPAS & Live Status |
 | :--- | :--- | :---: | :--- | :--- |
-| **v2 Hardened Pure Package** | `gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2` | `#1,836,693` | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` | Committed `success:true` (`inert` awaiting Onyx-1 GPAS recovery; `gpas.onyx.testnets.gno.land` reports `degraded` since `2026-12-12T05:10:35Z`). Identical audited code is ready for immediate `gnoland-1` mainnet deployment via `scripts/deploy_mainnet.sh` (`gpas.gno.land` is live). |
-| **v2 Hardened Custody Realm** | `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2` | `#1,836,695` | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` | Committed `success:true` (`inert` awaiting Onyx-1 GPAS recovery; ready for `gnoland-1` mainnet deployment). |
+| **v2 Hardened Pure Package** | `gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2` | `#1,836,693` | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` | **`LIVE / HTTP 200`** (activated by Onyx-1 GPAS; identical audited code is ready for immediate `gnoland-1` mainnet deployment via `scripts/deploy_mainnet.sh`). |
+| **v2 Hardened Custody Realm** | `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2` | `#1,836,695` | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` | **`LIVE / HTTP 200`** (`vm/qrender` & `gnoweb` active on Onyx-1; ready for `gnoland-1` mainnet deployment). |
 | **v1 Live Custody Realm (GPAS-Passed)** | `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail` | `#1,683,824` | `x0vT4JB6jefPv073CVRcXSVsU7aDRPGrihO04F/FkmE=` | **`LIVE / HTTP 200`** (`passed` GPAS `2026-12-07T06:56:02Z`). Hosts **Dual-Key Vault #2** (`Owner != Agent`) with live adversarial & co-sign receipts below. |
 
 - **Live `gnoweb` Dual-Key Vault #2 Cockpit (`HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:vault/2
 - **Live `gnoweb` Independent Agent Scorecard (`HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:agent/g1ygv8mjjnsgnu6fkw5a2umrqytcvtu3jjudva7w
 - **Live `gnoweb` Protocol Dashboard (`HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail
-- **Pending GPAS `v2` `gnoweb` URL (activates automatically upon Onyx-1 GPAS recovery / mirrors mainnet path):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2
+- **Live `v2` `gnoweb` URL (`HTTP 200`, mirrors mainnet path):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2
 
 ---
 
@@ -41,8 +41,8 @@
 | Step | Action | Signer (Key Isolation) | Block Height | Gas Used | Storage Delta / Deposit | On-Chain Verdict | TX Hash (Base64) |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | **0** | `bank send` (`5.00 GNOT` gas to independent Agent) | **Owner** (`g18j8jd...`) | `#1,836,691` | `1,238,072` | `0 B` / `0 ugnot` | **SUCCESS** | `wmQqp1s1aSnyVRyVAD8MxYa3lfI4PeOJxUGayWAJYs8=` |
-| **1** | `addpkg` `p/.../sentinelrail_v2` (Hardened Policy Engine) | **Owner** (`g18j8jd...`) | `#1,836,693` | `26,988,309` | Code deposit | **SUCCESS** (`inert` pending GPAS) | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` |
-| **2** | `addpkg` `r/.../sentinelrail_v2` (Hardened Custody Realm) | **Owner** (`g18j8jd...`) | `#1,836,695` | `77,769,923` | Code deposit | **SUCCESS** (`inert` pending GPAS) | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` |
+| **1** | `addpkg` `p/.../sentinelrail_v2` (Hardened Policy Engine) | **Owner** (`g18j8jd...`) | `#1,836,693` | `26,988,309` | Code deposit | **SUCCESS** (`LIVE`) | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` |
+| **2** | `addpkg` `r/.../sentinelrail_v2` (Hardened Custody Realm) | **Owner** (`g18j8jd...`) | `#1,836,695` | `77,769,923` | Code deposit | **SUCCESS** (`LIVE`) | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` |
 | **3A** | `CreateVault` **Vault #2** (`2.00 GNOT` Escrow, `Owner != Agent`) | **Owner** (`g18j8jd...`) | `#1,836,804` | `7,200,126` | `+5,067 B` / `506,700 ugnot` | **SUCCESS** (`Vault #2`) | `iZQ+BVSpeGnR0tL4MXgEjYmn0+iw58jEGAnswccShjM=` |
 | **3B** | `SetAllowlist` Vault #2 → Vendor A (`true`) | **Owner** (`g18j8jd...`) | `#1,836,807` | `6,655,483` | `+1,074 B` / `107,400 ugnot` | **SUCCESS** | `nHMlimdR4EuJWn2nKIxnpksnSm4rNaWaFZtm1t1rnb8=` |
 | **3C** | `SetAllowlist` Vault #2 → Vendor B (`true`) | **Owner** (`g18j8jd...`) | `#1,836,810` | `6,896,547` | `+2,047 B` / `204,700 ugnot` | **SUCCESS** | `K88yaoBSi+BBjLHhOB7rcZSnwm4gdMcuB3fqwyF27aI=` |

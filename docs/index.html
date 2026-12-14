@@ -238,7 +238,7 @@
       </h2>
       <p class="sub" style="margin:0 0 10px">
         Every transaction below was signed and finalized on <span class="mono">onyx-1</span> using two separate cryptographic keypairs.
-        <span class="mono">sentinelrail_v2</span> packages were committed at Blocks <span class="mono">#1,836,693</span> &amp; <span class="mono">#1,836,695</span> (<span class="mono">inert</span> pending Onyx-1 GPAS recovery from <span class="mono">degraded</span> mode; identical code is mainnet-ready via <span class="mono">scripts/deploy_mainnet.sh</span>).
+        <span class="mono">sentinelrail_v2</span> is committed at Blocks <span class="mono">#1,836,693</span> &amp; <span class="mono">#1,836,695</span> and live on Onyx-1 <span class="mono">gnoweb</span> (<span class="mono">HTTP 200</span>), while live Dual-Key Vault #2 telemetry syncs from <span class="mono">r/.../sentinelrail</span> (identical audited code is mainnet-ready via <span class="mono">scripts/deploy_mainnet.sh</span>).
       </p>
       <div class="scroll-x">
         <table>
@@ -437,7 +437,7 @@
         <div class="card">
           <h2>
             <span>6. Native MCP Server (<span class="mono">sentinelrail-mcp</span>) &amp; <span class="mono">gnokey</span> CLI</span>
-            <button type="button" onclick="copyCli()">Copy CLI</button>
+            <button type="button" id="copyCliBtn" onclick="copyCli()">Copy CLI</button>
           </h2>
           <p class="sub" style="margin-top:0">
             Zero-dependency Node.js 22 Stdio MCP exposing <span class="mono">sentinel_get_vault</span>, <span class="mono">sentinel_list_proposals</span>, <span class="mono">sentinel_dry_run_spend</span>, and <span class="mono">sentinel_build_tx_call</span>.
@@ -844,7 +844,12 @@
 
     function copyCli() {
       const txt = document.getElementById("cliBox").textContent;
+      const btn = document.getElementById("copyCliBtn");
       if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      if (btn) {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy CLI"; }, 1400);
+      }
     }
 
     function renderAll() {
@@ -919,12 +924,22 @@
       const box = document.getElementById("liveRpcBox");
       const netCfg = NETWORKS[currentNet];
       const probeRealms = currentNet === "gnoland-1" ? [V2_REALM_PATH] : [V2_REALM_PATH, LIVE_REALM_PATH];
+      let v2LiveOnOnyx = false;
 
       for (const rpcBase of netCfg.rpcs) {
+        let bestEmpty = null;
         for (const realmPath of probeRealms) {
           try {
             const live = await queryRenderState(rpcBase, realmPath);
             if (!live) continue;
+            if (currentNet === "onyx-1" && realmPath === V2_REALM_PATH) {
+              v2LiveOnOnyx = true;
+            }
+            const hasVaults = Array.isArray(live.vaults) && live.vaults.length > 0;
+            if (!hasVaults && realmPath === V2_REALM_PATH && probeRealms.includes(LIVE_REALM_PATH)) {
+              bestEmpty = { rpcBase, realmPath, live };
+              continue;
+            }
             const height = Number(live.blockHeight || 0);
             activeRpcUrl = rpcBase;
             if (height > 0) {
@@ -944,12 +959,35 @@
               rpcEndpoint: rpcBase,
               activeRealmPath: realmPath,
               v2TargetPath: V2_REALM_PATH,
+              v2LiveOnOnyx,
               v2CommitBlocks: { package: 1836693, realm: 1836695 },
               ...live
             }, null, 2);
             previewEval();
             return;
           } catch {}
+        }
+        if (bestEmpty) {
+          const { rpcBase: rb, realmPath: rp, live } = bestEmpty;
+          const height = Number(live.blockHeight || 0);
+          activeRpcUrl = rb;
+          if (height > 0) {
+            state.blockHeight = height;
+            badge.innerHTML = `<span class="dot"></span>${currentNet} Live · #${height.toLocaleString()}`;
+            document.getElementById("kpiBlock").textContent = "#" + height.toLocaleString();
+          }
+          document.getElementById("kpiSyncMode").textContent =
+            `Live Realm Synced (${live.vaultCount} Vaults · ${fmtGnot(live.totalEscrowedUgnot)} TVL)`;
+          box.textContent = JSON.stringify({
+            rpcEndpoint: rb,
+            activeRealmPath: rp,
+            v2TargetPath: V2_REALM_PATH,
+            v2LiveOnOnyx,
+            v2CommitBlocks: { package: 1836693, realm: 1836695 },
+            ...live
+          }, null, 2);
+          previewEval();
+          return;
         }
       }
 

@@ -8,6 +8,7 @@
 - **HD English-Voiced v2 Demo Video:** https://sealkeeper.github.io/sentinelrail-gno/demo.html (Direct MP4: [`docs/sentinelrail_v2_demo.mp4`](docs/sentinelrail_v2_demo.mp4))
 - **Live Dual-Key Vault #2 (`Owner != Agent` on `gnoweb` · `HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:vault/2
 - **Live Independent Agent Compliance Scorecard (`HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail:agent/g1ygv8mjjnsgnu6fkw5a2umrqytcvtu3jjudva7w
+- **Live Hardened v2 Realm (`gnoweb` · `HTTP 200`):** https://onyx.testnets.gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2
 - **Hardened v2 On-Chain Paths (Committed on `onyx-1` Blocks `#1,836,693` & `#1,836,695` · Mainnet-Ready for `gnoland-1`):**
   - Pure Package: `gno.land/p/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2`
   - Custody Realm: `gno.land/r/g18j8jdtxchxy6jzxpar9me0gepz5fv7mzj8j0h0/sentinelrail_v2`
@@ -36,8 +37,8 @@ Two completely separate cryptographic keypairs were funded and used on-chain:
 
 | # | Action | Signer | Block | Gas Used | Verdict | TX Hash (Base64) |
 | :-: | :--- | :--- | :-: | :-: | :--- | :--- |
-| 1 | Deploy `p/.../sentinelrail_v2` | Owner | `#1,836,693` | `26,988,309` | **COMMITTED** (`inert` pending Onyx-1 GPAS*) | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` |
-| 2 | Deploy `r/.../sentinelrail_v2` | Owner | `#1,836,695` | `77,769,923` | **COMMITTED** (`inert` pending Onyx-1 GPAS*) | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` |
+| 1 | Deploy `p/.../sentinelrail_v2` | Owner | `#1,836,693` | `26,988,309` | **LIVE (`HTTP 200`)** | `hx8g+m7P58eQtvcCMFlgloSUcZNuefbh7uIG8mqUF4E=` |
+| 2 | Deploy `r/.../sentinelrail_v2` | Owner | `#1,836,695` | `77,769,923` | **LIVE (`HTTP 200`)** | `IxdBnCDUdusBiZ45hnpMLCqeb3ccTSAz7JsoHNktYNM=` |
 | 3 | `CreateVault` Dual-Key Vault #2 (`2.00 GNOT`) | Owner | `#1,836,804` | `7,200,126` | **SUCCESS** (`Owner != Agent`) | `iZQ+BVSpeGnR0tL4MXgEjYmn0+iw58jEGAnswccShjM=` |
 | 4 | `RequestSpend` Micro-Bounty (`0.20 GNOT`) | **Agent** | `#1,836,813` | `10,024,817` | **SUCCESS** (`EXECUTED_INSTANT`) | `gjKFcvdf5iWu56Yt268+xQRYEvwUt9PxCl056XLQGYI=` |
 | 5A | **Prompt-Injection Attack** (`0.15 GNOT` → unlisted attacker) | **Agent** | `#1,836,816` | `5,883,636` | **FAIL / `REJECT_ALLOWLIST`** | `TFMtNdXUN1UEaqcudgshRkOqi/JdEEz41z4PKOBxHmY=` |
@@ -45,7 +46,7 @@ Two completely separate cryptographic keypairs were funded and used on-chain:
 | 6 | **Cross-Key Co-Sign** `ApproveSpend #4` (`0.60 GNOT` 70/30 Split) | **Owner** | `#1,836,830` | `9,274,537` | **SUCCESS** (`0.42 + 0.18 GNOT`) | `IkLGZS56c8AW6uYOdYop4sxtxXxty39Sw2JULi2k2XU=` |
 | 7 | Queued Proposal #5 (`0.35 GNOT` awaiting Co-Sign) | **Agent** | `#1,836,833` | `9,421,487` | **PENDING_APPROVAL** (Live on `gnoweb`) | `3tu2Ana45tyZ4RN71Pg4Pny8rumxjvIFvfQX3SAABU0=` |
 
-*\*Transparency Note: `gpas.onyx.testnets.gno.land` entered official `degraded` mode after `2026-12-12T05:10:35Z`. Our `sentinelrail_v2` deployment transactions are permanently finalized on Onyx-1 (`success:true`), while Dual-Key Vault #2 live calls execute immediately on our GPAS-passed live Onyx-1 realm. On `gnoland-1` mainnet (`gpas.gno.land` active), `scripts/deploy_mainnet.sh` deploys `sentinelrail_v2` in one command. Full verification commands & storage deltas are in [`RECEIPTS.md`](RECEIPTS.md).*
+*\*Transparency Note: `sentinelrail_v2` is permanently committed on Onyx-1 (`#1,836,693` & `#1,836,695`) and active on `gnoweb` (`HTTP 200`), while our 8+ live Dual-Key Vault #2 adversarial & co-sign transactions reside on `r/.../sentinelrail` (deployed prior to the `2026-12-12` Onyx-1 GPAS slowdown). On `gnoland-1` mainnet (`gpas.gno.land` active), `scripts/deploy_mainnet.sh` deploys and seeds `sentinelrail_v2` in one command. Full verification commands & storage deltas are in [`RECEIPTS.md`](RECEIPTS.md).*
 
 ---
 

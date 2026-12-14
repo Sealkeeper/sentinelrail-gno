@@ -9,7 +9,13 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 GNOKEY="${GNOKEY:-gnokey}"
+if ! command -v "$GNOKEY" >/dev/null 2>&1 && [[ -x "$ROOT_DIR/../bin/gnokey_linux_amd64" ]]; then
+  GNOKEY="$ROOT_DIR/../bin/gnokey_linux_amd64"
+fi
 KEY_HOME="${KEY_HOME:-$HOME/.config/gno}"
+if [[ ! -d "$KEY_HOME" && -d "$ROOT_DIR/../keys" ]]; then
+  KEY_HOME="$ROOT_DIR/../keys"
+fi
 REMOTE="${REMOTE:-https://rpc.gno.land:443}"
 CHAIN_ID="${CHAIN_ID:-gnoland-1}"
 OWNER_KEY="${OWNER_KEY:-sealkeeper_onyx}"
@@ -26,13 +32,18 @@ REALM_PATH="gno.land/r/$OWNER_ADDR/sentinelrail_v2"
 : "${KEY_PASS:?Export KEY_PASS in your environment before running deploy_mainnet.sh}"
 
 echo "=== 1. Checking gnoland-1 Mainnet balance for Owner ($OWNER_ADDR) ==="
-"$GNOKEY" query -remote "$REMOTE" "bank/balances/$OWNER_ADDR"
+BAL_OUT="$("$GNOKEY" query -remote "$REMOTE" "bank/balances/$OWNER_ADDR")"
+echo "$BAL_OUT"
+if ! echo "$BAL_OUT" | grep -q "ugnot"; then
+  echo "ERROR: Owner $OWNER_ADDR has 0 ugnot on $CHAIN_ID. Fund 50 GNOT before running." >&2
+  exit 1
+fi
 
 echo "=== 2. Deploying hardened pure package $PKG_PATH to gnoland-1 ==="
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx addpkg \
   -pkgpath "$PKG_PATH" \
   -pkgdir "$ROOT_DIR/examples/$PKG_PATH" \
-  -max-deposit "50000000ugnot" \
+  -max-deposit "15000000ugnot" \
   -gas-fee "2000000ugnot" \
   -gas-wanted "35000000" \
   -chainid "$CHAIN_ID" \
@@ -45,7 +56,7 @@ echo "=== 3. Deploying hardened custody realm $REALM_PATH to gnoland-1 ==="
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx addpkg \
   -pkgpath "$REALM_PATH" \
   -pkgdir "$ROOT_DIR/examples/$REALM_PATH" \
-  -max-deposit "80000000ugnot" \
+  -max-deposit "25000000ugnot" \
   -gas-fee "4000000ugnot" \
   -gas-wanted "90000000" \
   -chainid "$CHAIN_ID" \
@@ -67,14 +78,20 @@ printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx send \
   -broadcast "$OWNER_KEY"
 
 echo "=== 5. Waiting for Mainnet GPAS activation (https://gpas.gno.land) ==="
+LIVE_OK=0
 for i in $(seq 1 40); do
-  if "$GNOKEY" query -remote "$REMOTE" vm/qrender -data "$REALM_PATH:api/state" >/dev/null 2>&1; then
+  if "$GNOKEY" query -remote "$REMOTE" vm/qrender -data "$REALM_PATH:api/state" 2>/dev/null | grep -q "SentinelRail"; then
     echo "Mainnet realm $REALM_PATH is LIVE!"
+    LIVE_OK=1
     break
   fi
   echo "  ...waiting for GPAS activation ($i/40)"
   sleep 15
 done
+if [[ "$LIVE_OK" -ne 1 ]]; then
+  echo "ERROR: $REALM_PATH did not activate within 10 minutes; check https://gpas.gno.land" >&2
+  exit 1
+fi
 
 echo "=== 6. Seeding Dual-Key Vault #1 (2 GNOT escrow, Owner != Agent) ==="
 printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
@@ -87,6 +104,7 @@ printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
   -chainid "$CHAIN_ID" -remote "$REMOTE" -home "$KEY_HOME" \
   -insecure-password-stdin -broadcast "$OWNER_KEY"
 
+sleep 2
 for V in "$VENDOR_A" "$VENDOR_B"; do
   printf '%s\n' "$KEY_PASS" | "$GNOKEY" maketx call \
     -pkgpath "$REALM_PATH" -func "SetAllowlist" \
@@ -94,6 +112,7 @@ for V in "$VENDOR_A" "$VENDOR_B"; do
     -max-deposit "5000000ugnot" -gas-fee "500000ugnot" -gas-wanted "15000000" \
     -chainid "$CHAIN_ID" -remote "$REMOTE" -home "$KEY_HOME" \
     -insecure-password-stdin -broadcast "$OWNER_KEY"
+  sleep 2
 done
 
 echo "=== 7. Executing Dual-Key Compliant Spend + Prompt-Injection Reject + Split Co-Sign ==="
